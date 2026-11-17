@@ -60,6 +60,12 @@ class Order(Base):
         default=0
     )
 
+    vat_amount = Column(
+        Numeric(10, 2),
+        nullable=False,
+        server_default="0.00"
+    )
+
     # --- Payment (provider-agnostic: Mollie / Adyen / Stripe) ---
     payment_status = Column(
         Enum(PaymentStatusEnum),
@@ -100,6 +106,12 @@ class Order(Base):
 
     items = relationship(
         "OrderItem",
+        back_populates="order",
+        cascade="all, delete-orphan"
+    )
+
+    drinks = relationship(
+        "OrderDrink",
         back_populates="order",
         cascade="all, delete-orphan"
     )
@@ -149,6 +161,12 @@ class OrderItem(Base):
     unit_price = Column(
         Numeric(10, 2),
         nullable=False
+    )
+
+    vat_rate = Column(
+        Numeric(4, 2),
+        nullable=False,
+        server_default="0.09"
     )
 
     order = relationship("Order", back_populates="items")

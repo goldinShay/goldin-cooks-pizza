@@ -1,4 +1,17 @@
+anyio==4.16.0
+Authlib==1.9.5
+certifi==2026.10.23
+cffi==2.1.1
+cryptography==50.0.2
 distlib==0.4.0
 filelock==3.20.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.20
+itsdangerous==2.2.0
+joserfc==1.8.0
 platformdirs==4.5.0
+pycparser==3.12
+typing_extensions==4.16.0
 virtualenv==20.35.4
