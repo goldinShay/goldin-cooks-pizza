@@ -7,6 +7,7 @@ from app.auth import router as auth_router
 from app.config import settings
 from app.database import get_db
 from app.routers.orders import router as orders_router
+from app.routers.payments import router as payments_router
 from app.routers.users import router as users_router
 
 app = FastAPI(title="Goldin Cooks Pizza")
@@ -23,6 +24,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(orders_router)
+app.include_router(payments_router)
 app.include_router(users_router)
 
 

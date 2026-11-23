@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     google_client_id: str
     google_client_secret: str
     secret_key: str  # for signing sessions/JWTs
+    public_base_url: str = "http://localhost:8000"
+    payment_provider: str = "fake"
 
 
 settings = Settings()
