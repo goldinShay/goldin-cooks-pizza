@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Welcome, {{ user.first_name }}!</h1>
+  {% if is_staff %}
+  <span class="badge badge-role">{{ user.role.value.title() }}</span>
+  {% endif %}
+  <p class="muted">What would you like to do?</p>
+</section>
+
+<section class="tiles">
+  {% for tile in tiles %}
+  {% if tile.ready %}
+  <a class="tile" href="{{ tile.url }}">
+    <div class="tile-icon">{{ tile.icon }}</div>
+    <h3>{{ tile.title }}</h3>
+    <p>{{ tile.text }}</p>
+  </a>
+  {% else %}
+  <div class="tile tile-soon" aria-disabled="true">
+    <div class="tile-icon">{{ tile.icon }}</div>
+    <h3>{{ tile.title }} <span class="badge">Coming soon</span></h3>
+    <p>{{ tile.text }}</p>
+  </div>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endblock %}

@@ -83,3 +83,19 @@ class OrderRead(BaseModel):
     created_at: datetime
     items: List[OrderItemRead]
     drinks: List[OrderDrinkRead]
+
+
+# ---------- The live price preview ----------
+
+class PreviewLine(BaseModel):
+    description: str
+    quantity: int
+    unit_price: Decimal
+    line_total: Decimal
+
+
+class OrderPreview(BaseModel):
+    lines: List[PreviewLine]
+    total_amount: Decimal
+    vat_amount: Decimal
+    staff_discount_applied: bool

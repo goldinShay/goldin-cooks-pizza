@@ -25,3 +25,10 @@ ORDER = {
     ],
     "drinks": [{"drink": DrinksEnum.CHOCOMEL.value, "quantity": 1}],
 }
+
+
+def pay_order(api, user, order_id):
+    """Pays an order through the fake provider, like a customer would."""
+    response = api(user).post(f"/payments/orders/{order_id}")
+    reference = response.json()["checkout_url"].rsplit("/", 1)[-1]
+    api(user).get(f"/payments/fake/decide/{reference}/paid", follow_redirects=False)

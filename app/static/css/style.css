@@ -1,0 +1,119 @@
+:root {
+  --cream: #fbf4e8;
+  --cream-dark: #f0e2c9;
+  --red: #c0392b;
+  --red-dark: #962d22;
+  --ink: #2b2118;
+  --muted: #7a6a5a;
+  --gold: #f2b84b;
+  --card: #ffffff;
+  --radius: 16px;
+  --shadow: 0 6px 20px rgba(60, 30, 10, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+/* ---------- Header and footer ---------- */
+.site-header { background: var(--red); color: #fff; box-shadow: var(--shadow); }
+.site-header .bar {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.8rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
+.user-box { display: flex; align-items: center; gap: 0.75rem; font-size: 0.95rem; }
+.user-box form { margin: 0; }
+
+main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem; }
+
+.site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1.5rem; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 0.55rem 1.2rem;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--red); color: #fff; box-shadow: var(--shadow); }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-lg { padding: 0.9rem 2rem; font-size: 1.1rem; }
+.btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.15); }
+
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- Home page ---------- */
+.hero { text-align: center; padding: 3rem 0 2.5rem; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.1; margin: 0 0 1rem; }
+.hero p { color: var(--muted); font-size: 1.15rem; max-width: 34rem; margin: 0 auto 1.75rem; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.4rem; }
+.card h3 { margin: 0.5rem 0 0.25rem; }
+.card p { margin: 0; color: var(--muted); }
+.step-number {
+  width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  background: var(--gold); color: var(--ink);
+  display: grid; place-items: center; font-weight: 800;
+}
+
+/* ---------- Welcome page ---------- */
+.page-head { margin-bottom: 1.5rem; }
+.page-head h1 { display: inline-block; margin: 0 0.5rem 0 0; }
+.muted { color: var(--muted); margin: 0.25rem 0 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.tile {
+  display: block;
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.12s, border-color 0.12s;
+}
+a.tile:hover { transform: translateY(-3px); border-color: var(--gold); }
+.tile-icon { font-size: 2.2rem; }
+.tile h3 { margin: 0.4rem 0 0.25rem; }
+.tile p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.tile-soon { opacity: 0.6; box-shadow: none; border: 2px dashed var(--cream-dark); }
+
+.badge {
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--cream-dark);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.badge-role { background: var(--gold); color: var(--ink); font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

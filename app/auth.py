@@ -87,8 +87,7 @@ async def callback(request: Request, db: Session = Depends(get_db)):
     db.refresh(user)
 
     request.session["user_id"] = str(user.id)
-    return RedirectResponse(url="/auth/me")
-
+    return RedirectResponse(url="/welcome")
 
 @router.get("/me", response_model=UserRead)
 def me(current_user: User = Depends(get_current_user)):

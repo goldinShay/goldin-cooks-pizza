@@ -15,6 +15,7 @@ from app.enums.role_enum import RoleEnum
 from app.main import app
 from app.models.price import Price
 from app.models.user import User
+from app.routers.pages import get_optional_user
 from app.seed_prices import VAT_LOW, wanted_rows
 
 
@@ -95,13 +96,16 @@ def api(engine, db):
     def act_as(user):
         if user is None:
             app.dependency_overrides.pop(get_current_user, None)
+            app.dependency_overrides.pop(get_optional_user, None)
         else:
             user_id = user.id
 
             def fake_current_user(session: Session = Depends(get_db)):
                 return session.get(User, user_id)
 
+            # The JSON API and the web pages look the user up in different ways
             app.dependency_overrides[get_current_user] = fake_current_user
+            app.dependency_overrides[get_optional_user] = fake_current_user
         return client
 
     yield act_as

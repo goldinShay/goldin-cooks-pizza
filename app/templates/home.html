@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Fresh pizza,<br>ready when you are.</h1>
+  <p>Order online, pay securely and pick it up warm.
+    Signing in with Google creates your account automatically.</p>
+  <a class="btn btn-primary btn-lg" href="/auth/login">Continue with Google</a>
+</section>
+
+<section class="steps">
+  <div class="card">
+    <div class="step-number">1</div>
+    <h3>Choose</h3>
+    <p>Pick your pizza, add your toppings and a cold drink.</p>
+  </div>
+  <div class="card">
+    <div class="step-number">2</div>
+    <h3>Pay online</h3>
+    <p>Quick and safe. You see the exact price before you pay.</p>
+  </div>
+  <div class="card">
+    <div class="step-number">3</div>
+    <h3>Pick up</h3>
+    <p>Follow your order live and collect it when it is ready.</p>
+  </div>
+</section>
+{% endblock %}

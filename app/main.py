@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -6,9 +7,12 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.auth import router as auth_router
 from app.config import settings
 from app.database import get_db
+from app.routers.menu import router as menu_router
 from app.routers.orders import router as orders_router
+from app.routers.pages import router as pages_router
 from app.routers.payments import router as payments_router
 from app.routers.users import router as users_router
+from app.templating import STATIC_DIR
 
 app = FastAPI(title="Goldin Cooks Pizza")
 
@@ -22,7 +26,11 @@ app.add_middleware(
     max_age=14 * 24 * 3600,
 )
 
-app.include_router(auth_router)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+app.include_router(pages_router)    # the web pages
+app.include_router(auth_router)     # JSON API from here on
+app.include_router(menu_router)
 app.include_router(orders_router)
 app.include_router(payments_router)
 app.include_router(users_router)
