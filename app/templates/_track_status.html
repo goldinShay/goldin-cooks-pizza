@@ -1,0 +1,34 @@
+<div id="track-status"
+     {% if not finished %}hx-get="/track/{{ order.id }}/status" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+
+    {% if payment == "paid" %}
+    <div class="banner banner-ok" role="status">Payment received. Thank you!</div>
+    {% elif payment == "pending" %}
+    <div class="banner banner-info" role="status">Waiting for the payment to be confirmed…</div>
+    {% elif payment == "failed" or payment == "canceled" %}
+    <div class="banner banner-error" role="alert">Payment failed or was canceled. Your order is not paid yet.</div>
+    {% elif payment == "refunded" %}
+    <div class="banner banner-info" role="status">This order was refunded.</div>
+    {% else %}
+    <div class="banner banner-info" role="status">This order is not paid yet.</div>
+    {% endif %}
+
+    {% if can_pay %}
+    <form method="post" action="/order/{{ order.id }}/pay" class="pay-again">
+        <button class="btn btn-primary" type="submit">
+            {% if payment == "unpaid" %}Pay now{% else %}Try the payment again{% endif %}
+        </button>
+    </form>
+    {% endif %}
+
+    {% if paid %}
+    <ol class="progress">
+        {% for step in steps %}
+        <li class="progress-step progress-{{ step.state }}">
+            <span class="progress-dot"></span>
+            <span class="progress-label">{{ step.label }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+    {% endif %}
+</div>

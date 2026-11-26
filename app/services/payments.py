@@ -93,3 +93,22 @@ def update_order_from_provider(db: Session, reference: str) -> Optional[Order]:
     db.commit()
     db.refresh(order)
     return order
+
+
+def start_payment(db: Session, order: Order) -> str:
+    """Creates a payment for an order and returns the checkout link.
+
+    Used by the JSON API and by the web pages.
+    """
+    provider = get_provider()
+    created = provider.create_payment(
+        order_number=order.order_number,
+        amount=order.total_amount,
+        webhook_url=f"{settings.public_base_url}/payments/webhook",
+    )
+
+    order.payment_provider = provider.name
+    order.payment_reference = created.reference
+    order.payment_status = PaymentStatusEnum.PENDING
+    db.commit()
+    return created.checkout_url

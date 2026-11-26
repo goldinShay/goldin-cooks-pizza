@@ -1,0 +1,66 @@
+<div id="people">
+    {% if message %}
+    <div class="banner {{ 'banner-ok' if ok else 'banner-error' }}" role="status">{{ message }}</div>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table class="people-table">
+            <thead>
+            <tr><th>Name</th><th>Email</th><th class="num">Orders</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+            {% for person, order_count in people %}
+            <tr>
+                <td>
+                    <strong>{{ person.first_name }} {{ person.last_name }}</strong><br>
+                    <span class="muted small">{{ person.customer_number }} · joined {{ person.created_at.strftime("%d %b %Y") }}</span>
+                </td>
+                <td>{{ person.email }}</td>
+                <td class="num">{{ order_count }}</td>
+                <td>
+                    {% if person.id == me.id %}
+                    <span class="badge badge-role">{{ person.role.value|pretty }}</span>
+                    <span class="muted small">(you)</span>
+                    {% else %}
+                    <form class="role-form" hx-post="/admin/people/{{ person.id }}/role"
+                          hx-target="#people" hx-swap="outerHTML">
+                        <input type="hidden" name="q" value="{{ q }}">
+                        <select name="role" aria-label="Role of {{ person.first_name }}">
+                            {% for role in roles %}
+                            <option value="{{ role.value }}"{% if role == person.role %} selected{% endif %}>{{ role.value|pretty }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-secondary" type="submit">Save</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="muted">No one found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if recent %}
+    <h2 class="people-recent-title">Recent role changes</h2>
+    <div class="card">
+        <table class="basket-table">
+            <tbody>
+            {% for entry in recent %}
+            <tr>
+                <td>{{ entry.changed_at.strftime("%d %b %H:%M") }}</td>
+                <td>
+                    <strong>{{ entry.user.first_name }} {{ entry.user.last_name }}</strong>:
+                    {{ entry.from_role|pretty }} → {{ entry.to_role|pretty }}
+                </td>
+                <td class="num muted small">
+                    by {% if entry.changed_by %}{{ entry.changed_by.first_name }} {{ entry.changed_by.last_name }}{% else %}someone{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>

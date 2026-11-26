@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Order {{ order.order_number }}</h1>
+    <p class="muted">Placed {{ placed_at.strftime("%d %b %Y, %H:%M") }}</p>
+</section>
+
+{% include "_track_status.html" %}
+
+<section class="card">
+    <h2>Your order</h2>
+    <table class="basket-table">
+        <tbody>
+        {% for item in order.items %}
+        <tr>
+            <td>
+                {{ item.quantity }} × {{ item.pizza_type.value|pretty }}
+                {% if item.topping_1.value != "NONE" %} + {{ item.topping_1.value|pretty }}{% endif %}
+                {% if item.topping_2.value != "NONE" %} + {{ item.topping_2.value|pretty }}{% endif %}
+            </td>
+            <td class="num">{{ (item.unit_price * item.quantity)|eur }}</td>
+        </tr>
+        {% endfor %}
+        {% for drink in order.drinks %}
+        <tr>
+            <td>{{ drink.quantity }} × {{ drink.drink.value|pretty }}</td>
+            <td class="num">{{ (drink.unit_price * drink.quantity)|eur }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+        <tr class="total"><th>Total</th><td class="num">{{ order.total_amount|eur }}</td></tr>
+        </tfoot>
+    </table>
+    <p class="muted small">Includes {{ order.vat_amount|eur }} VAT</p>
+    {% if order.notes %}<p class="small">Your note: {{ order.notes }}</p>{% endif %}
+</section>
+
+{% if is_staff %}
+<section class="card">
+    <h2>Kitchen history</h2>
+    {% if history %}
+    <table class="basket-table">
+        <tbody>
+        {% for entry in history %}
+        <tr>
+            <td>{{ entry.at }}</td>
+            <td>{{ entry["from"]|pretty }} → {{ entry.to|pretty }}</td>
+            <td class="num">{{ entry.by }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No changes yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<p><a href="/welcome">← Back to the start page</a></p>
+{% endblock %}

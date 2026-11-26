@@ -10,6 +10,7 @@ from app.enums.order_status_enum import OrderStatEnum
 from app.enums.payment_status_enum import PaymentStatusEnum
 from app.enums.role_enum import RoleEnum
 from app.models.order import Order
+from app.models.order_status_log import OrderStatusLog
 from app.models.user import User
 from app.roles import require_worker
 from app.schemas.order import (
@@ -18,20 +19,13 @@ from app.schemas.order import (
     OrderRead,
     OrderStatusUpdate,
     PreviewLine,
+    StatusLogRead,
 )
+from app.services.orders import change_status, full_name
 from app.services.orders import create_order as create_order_for_user
 from app.services.orders import price_order
 
 router = APIRouter(prefix="/orders", tags=["orders"])
-
-# The order in which an order moves through the kitchen
-STATUS_FLOW = [
-    OrderStatEnum.RECEIVED,
-    OrderStatEnum.IN_PROGRESS,
-    OrderStatEnum.READY,
-    OrderStatEnum.CLOSED,
-]
-
 
 def _with_lines():
     """Load items and drinks together with the orders (avoids many small queries)."""
@@ -139,18 +133,30 @@ def update_status(
         worker: User = Depends(require_worker),
 ):
     order = _get_order_or_404(db, order_id)
-    is_admin = worker.role == RoleEnum.ADMIN
+    return change_status(db, order, payload.status, worker)
 
-    # The kitchen only works on paid orders (admins may correct anything)
-    if order.payment_status != PaymentStatusEnum.PAID and not is_admin:
-        raise HTTPException(status_code=400, detail="This order is not paid yet")
 
-    # Workers may only move an order forward; admins may correct mistakes.
-    moving_back = STATUS_FLOW.index(payload.status) <= STATUS_FLOW.index(order.status)
-    if moving_back and not is_admin:
-        raise HTTPException(status_code=400, detail="Status can only move forward")
-
-    order.status = payload.status
-    db.commit()
-    db.refresh(order)
-    return order
+@router.get("/{order_id}/history", response_model=List[StatusLogRead])
+def order_history(
+        order_id: uuid.UUID,
+        db: Session = Depends(get_db),
+        worker: User = Depends(require_worker),
+):
+    """Who changed this order's status, and when. Staff only."""
+    order = (
+        db.query(Order)
+        .options(selectinload(Order.status_log).selectinload(OrderStatusLog.changed_by))
+        .filter(Order.id == order_id)
+        .first()
+    )
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return [
+        StatusLogRead(
+            from_status=entry.from_status,
+            to_status=entry.to_status,
+            changed_at=entry.changed_at,
+            changed_by=full_name(entry.changed_by),
+        )
+        for entry in order.status_log
+    ]

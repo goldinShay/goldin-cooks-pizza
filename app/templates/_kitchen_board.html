@@ -1,0 +1,67 @@
+{% macro lines(order) %}
+<ul class="kitchen-lines">
+    {% for item in order.items %}
+    <li>
+        {{ item.quantity }} × {{ item.pizza_type.value|pretty }}
+        {% if item.topping_1.value != "NONE" %} + {{ item.topping_1.value|pretty }}{% endif %}
+        {% if item.topping_2.value != "NONE" %} + {{ item.topping_2.value|pretty }}{% endif %}
+    </li>
+    {% endfor %}
+    {% for drink in order.drinks %}
+    <li>{{ drink.quantity }} × {{ drink.drink.value|pretty }}</li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+<div id="kitchen-board" hx-get="/kitchen/board" hx-trigger="every 10s" hx-swap="outerHTML">
+
+    {% if message %}
+    <div class="banner banner-error" role="alert">{{ message }}</div>
+    {% endif %}
+
+    <div class="kitchen-columns">
+        {% for column in columns %}
+        <section class="kitchen-column">
+            <h2>{{ column.title }} <span class="badge">{{ column.cards|length }}</span></h2>
+
+            {% for card in column.cards %}
+            {% set order = card.order %}
+            <article class="kitchen-card{% if card.late %} kitchen-late{% endif %}">
+                <header>
+                    <strong>{{ order.order_number }}</strong>
+                    <span class="muted small">{{ card.customer }} · {{ card.placed }} ({{ card.minutes }} min)</span>
+                </header>
+                {{ lines(order) }}
+                {% if card.started_by %}
+                <p class="kitchen-who">👩‍🍳 Started by {{ card.started_by }}{% if card.ready_by %} · ready by {{ card.ready_by }}{% endif %}</p>
+                {% endif %}
+                {% if order.notes %}
+                <p class="kitchen-note">📝 {{ order.notes }}</p>
+                {% endif %}
+                {% if card.next_status %}
+                <button class="btn btn-primary btn-block" type="button"
+                        hx-post="/kitchen/orders/{{ order.id }}/status"
+                        hx-vals='{"status": "{{ card.next_status }}"}'
+                        hx-target="#kitchen-board" hx-swap="outerHTML">{{ card.next_label }}</button>
+                {% endif %}
+            </article>
+            {% else %}
+            <p class="muted">Nothing here.</p>
+            {% endfor %}
+        </section>
+        {% endfor %}
+    </div>
+
+    {% if recent %}
+    <h2 class="kitchen-recent-title">Recently picked up</h2>
+    <div class="kitchen-recent">
+        {% for card in recent %}
+        <div class="kitchen-recent-item">
+            <strong>{{ card.order.order_number }}</strong>
+            <span class="muted small">{{ card.customer }} · {{ card.placed }}</span>
+            {% if card.started_by %}<span class="muted small">Made by {{ card.started_by }}</span>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

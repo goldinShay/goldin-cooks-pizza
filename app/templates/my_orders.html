@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}My orders · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>My orders</h1>
+    <p class="muted">Your most recent orders come first.</p>
+</section>
+
+{% if rows %}
+<div class="order-list">
+    {% for row in rows %}
+    <a class="order-row" href="/track/{{ row.order.id }}">
+        <div class="order-row-main">
+            <strong>{{ row.order.order_number }}</strong>
+            <span class="muted small">{{ row.placed }}</span>
+            <span class="order-row-summary">{{ row.summary }}</span>
+        </div>
+        <div class="order-row-side">
+            <span class="chip chip-{{ row.tone }}">{{ row.label }}</span>
+            <strong>{{ row.order.total_amount|eur }}</strong>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <p>You have not ordered anything yet.</p>
+    <a class="btn btn-primary" href="/order/new">Order your first pizza</a>
+</div>
+{% endif %}
+
+<p><a href="/welcome">← Back to the start page</a></p>
+{% endblock %}

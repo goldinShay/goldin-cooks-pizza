@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Edit profile</h1>
+  <p class="muted">Your name, phone number and address.</p>
+</section>
+
+{% if saved %}
+<div class="banner banner-ok" role="status">Your profile is saved.</div>
+{% endif %}
+{% if error %}
+<div class="banner banner-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/profile" class="profile-form">
+  <section class="card">
+    <h2>Your name</h2>
+    <div class="form-grid">
+      <label class="field"><span>First name *</span>
+        <input type="text" name="first_name" value="{{ values.first_name }}" maxlength="100" required></label>
+      <label class="field"><span>Middle name</span>
+        <input type="text" name="middle_name" value="{{ values.middle_name }}" maxlength="100"></label>
+      <label class="field"><span>Last name *</span>
+        <input type="text" name="last_name" value="{{ values.last_name }}" maxlength="100" required></label>
+      <label class="field"><span>Username (optional)</span>
+        <input type="text" name="username" value="{{ values.username }}" maxlength="100"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Contact</h2>
+    <div class="form-grid">
+      <label class="field"><span>Email (from your Google account)</span>
+        <input type="text" value="{{ user.email }}" disabled></label>
+      <label class="field"><span>Customer number</span>
+        <input type="text" value="{{ user.customer_number }}" disabled></label>
+      <label class="field"><span>Phone number</span>
+        <input type="tel" name="phone_number" value="{{ values.phone_number }}" maxlength="50"></label>
+      <label class="field"><span>Date of birth</span>
+        <input type="date" name="date_of_birth" value="{{ values.date_of_birth }}"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Address</h2>
+    <div class="form-grid">
+      <label class="field field-wide"><span>Street</span>
+        <input type="text" name="street" value="{{ values.street }}" maxlength="255"></label>
+      <label class="field"><span>House number</span>
+        <input type="text" name="house_number" value="{{ values.house_number }}" maxlength="20"></label>
+      <label class="field"><span>Addition</span>
+        <input type="text" name="house_number_suffix" value="{{ values.house_number_suffix }}" maxlength="20"></label>
+      <label class="field"><span>Postal code</span>
+        <input type="text" name="postal_code" value="{{ values.postal_code }}" maxlength="20"></label>
+      <label class="field"><span>City</span>
+        <input type="text" name="city" value="{{ values.city }}" maxlength="100"></label>
+    </div>
+  </section>
+
+  <button class="btn btn-primary btn-lg" type="submit">Save profile</button>
+</form>
+
+<p><a href="/welcome">← Back to the start page</a></p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}People and roles · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>People and roles</h1>
+    <p class="muted">Everyone who has signed in. Give someone the Worker role so they can use the order queue.</p>
+</section>
+
+<div class="card people-search">
+    <label class="field"><span>Search by name or email</span>
+        <input type="search" name="q" value="{{ q }}" placeholder="Start typing…"
+               hx-get="/admin/people/table" hx-trigger="input changed delay:300ms, search"
+               hx-target="#people" hx-swap="outerHTML">
+    </label>
+</div>
+
+{% include "_people_table.html" %}
+
+<p><a href="/welcome">← Back to the start page</a></p>
+{% endblock %}

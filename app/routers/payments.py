@@ -13,7 +13,7 @@ from app.models.order import Order
 from app.models.user import User
 from app.services.payments import (
     FakeProvider,
-    get_provider,
+    start_payment,
     update_order_from_provider,
 )
 
@@ -29,7 +29,7 @@ class WebhookPayload(BaseModel):
 
 
 @router.post("/orders/{order_id}", response_model=StartPaymentResponse)
-def start_payment(
+def start_payment_endpoint(
         order_id: uuid.UUID,
         db: Session = Depends(get_db),
         current_user: User = Depends(get_current_user),
@@ -41,19 +41,9 @@ def start_payment(
     if order.payment_status == PaymentStatusEnum.PAID:
         raise HTTPException(status_code=400, detail="This order is already paid")
 
-    provider = get_provider()
-    created = provider.create_payment(
-        order_number=order.order_number,
-        amount=order.total_amount,
-        webhook_url=f"{settings.public_base_url}/payments/webhook",
-    )
+    checkout_url = start_payment(db, order)
 
-    order.payment_provider = provider.name
-    order.payment_reference = created.reference
-    order.payment_status = PaymentStatusEnum.PENDING
-    db.commit()
-
-    return StartPaymentResponse(checkout_url=created.checkout_url)
+    return StartPaymentResponse(checkout_url=checkout_url)
 
 
 @router.post("/webhook")
@@ -115,4 +105,4 @@ def fake_decide(reference: str, result: str, db: Session = Depends(get_db)):
     order = update_order_from_provider(db, reference)
     if order is None:
         raise HTTPException(status_code=404, detail="Not found")
-    return RedirectResponse(url=f"/orders/{order.id}")
+    return RedirectResponse(url=f"/track/{order.id}")

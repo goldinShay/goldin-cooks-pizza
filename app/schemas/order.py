@@ -99,3 +99,12 @@ class OrderPreview(BaseModel):
     total_amount: Decimal
     vat_amount: Decimal
     staff_discount_applied: bool
+
+
+# ---------- The status history of an order (staff only) ----------
+
+class StatusLogRead(BaseModel):
+    from_status: str
+    to_status: str
+    changed_at: datetime
+    changed_by: Optional[str] = None

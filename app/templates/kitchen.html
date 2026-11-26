@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Order queue · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Order queue</h1>
+    <p class="muted">Paid orders, oldest first. This page refreshes by itself.</p>
+</section>
+
+{% include "_kitchen_board.html" %}
+{% endblock %}

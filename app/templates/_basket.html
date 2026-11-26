@@ -1,0 +1,25 @@
+{% if priced %}
+<table class="basket-table">
+    <tbody>
+    {% for line in priced.lines %}
+    <tr>
+        <td>{{ line.quantity }} × {{ line.description }}</td>
+        <td class="num">{{ line.line_total|eur }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+    <tr class="total">
+        <th>Total</th>
+        <td class="num">{{ priced.total|eur }}</td>
+    </tr>
+    </tfoot>
+</table>
+<p class="muted small">Includes {{ priced.vat|eur }} VAT</p>
+{% if priced.staff_discount_applied %}
+<p class="small staff-note">Staff discount is included.</p>
+{% endif %}
+<button class="btn btn-primary btn-lg btn-block" type="submit">Place order and pay</button>
+{% else %}
+<p class="muted">{{ message }}</p>
+{% endif %}

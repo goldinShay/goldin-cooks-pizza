@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Order pizza · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Order pizza</h1>
+    <p class="muted">Build your order. The price updates as you choose.</p>
+</section>
+
+{% if error %}
+<div class="banner banner-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<form id="order-form" class="order-layout" method="post" action="/order"
+      hx-post="/order/preview" hx-trigger="load, change, input delay:400ms"
+      hx-target="#basket" hx-swap="innerHTML">
+
+    <div class="order-builder">
+        <section class="card">
+            <h2>Pizzas</h2>
+            <div id="pizza-rows" hx-on::after-swap="htmx.trigger('#order-form', 'change')">
+                {% include "_pizza_row.html" %}
+            </div>
+            <button type="button" class="btn btn-secondary"
+                    hx-get="/order/pizza-row" hx-target="#pizza-rows" hx-swap="beforeend">
+                + Add another pizza
+            </button>
+        </section>
+
+        <section class="card">
+            <h2>Drinks</h2>
+            <div class="drinks-grid">
+                {% for drink in menu.drinks %}
+                <label class="drink">
+                    <span class="drink-name">{{ drink.name }}</span>
+                    <span class="drink-price">{{ drink.price|eur }}</span>
+                    <input type="number" name="drink_{{ drink.code }}" value="0" min="0" max="20"
+                           aria-label="{{ drink.name }}, how many">
+                </label>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Anything we should know?</h2>
+            <textarea name="notes" rows="2" maxlength="500" placeholder="Optional note"></textarea>
+        </section>
+    </div>
+
+    <aside class="order-basket">
+        <div class="card basket-card" aria-live="polite">
+            <h2>Your basket</h2>
+            <div id="basket"><p class="muted">Loading…</p></div>
+        </div>
+    </aside>
+</form>
+{% endblock %}

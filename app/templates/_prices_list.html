@@ -1,0 +1,58 @@
+<div id="prices">
+    {% if message %}
+    <div class="banner {{ 'banner-ok' if ok else 'banner-error' }}" role="status">{{ message }}</div>
+    {% endif %}
+
+    {% for group in groups %}
+    <section class="card price-group">
+        <h2>{{ group.title }}</h2>
+        {% for item in group.rows %}
+        {% set row = item.row %}
+        <form class="price-row{% if not row.is_active %} price-hidden{% endif %}"
+              hx-post="/admin/prices/{{ row.id }}" hx-target="#prices" hx-swap="outerHTML">
+            <div class="price-name">
+                <strong>{{ item.name }}</strong>
+                <span class="muted small">{{ row.code }} · VAT {{ (row.vat_rate * 100)|round|int }}%</span>
+            </div>
+            <label class="field"><span>Price (€)</span>
+                <input type="text" inputmode="decimal" name="price" value="{{ '%.2f' % row.price }}" aria-label="Price of {{ item.name }}">
+            </label>
+            <label class="field"><span>On the menu?</span>
+                <select name="active" aria-label="Visibility of {{ item.name }}">
+                    <option value="1"{% if row.is_active %} selected{% endif %}>On the menu</option>
+                    <option value="0"{% if not row.is_active %} selected{% endif %}>Hidden</option>
+                </select>
+            </label>
+            <button class="btn btn-secondary" type="submit">Save</button>
+        </form>
+        {% else %}
+        <p class="muted">Nothing here yet.</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
+
+    {% if recent %}
+    <h2 class="people-recent-title">Recent price changes</h2>
+    <div class="card">
+        <table class="basket-table">
+            <tbody>
+            {% for entry in recent %}
+            <tr>
+                <td>{{ entry.changed_at.strftime("%d %b %H:%M") }}</td>
+                <td>
+                    <strong>{{ entry.code|pretty }}</strong>:
+                    {{ entry.from_price|eur }} → {{ entry.to_price|eur }}
+                    {% if entry.from_active != entry.to_active %}
+                    ({{ "now on the menu" if entry.to_active else "now hidden" }})
+                    {% endif %}
+                </td>
+                <td class="num muted small">
+                    by {% if entry.changed_by %}{{ entry.changed_by.first_name }} {{ entry.changed_by.last_name }}{% else %}someone{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>

@@ -9,10 +9,13 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.enums.order_status_enum import OrderStatEnum
+from app.enums.payment_status_enum import PaymentStatusEnum
 from app.enums.role_enum import RoleEnum
 from app.enums.toppings_enum import ToppingsEnum
 from app.models.order import Order, OrderItem
 from app.models.order_drink import OrderDrink
+from app.models.order_status_log import OrderStatusLog
 from app.models.user import User
 from app.schemas.order import DrinkItemCreate, OrderCreate, OrderItemCreate
 from app.services.menu import display_name
@@ -25,6 +28,14 @@ from app.services.pricing import (
 )
 
 SHOP_TZ = ZoneInfo("Europe/Amsterdam")
+
+# The order in which an order moves through the kitchen
+STATUS_FLOW = [
+    OrderStatEnum.RECEIVED,
+    OrderStatEnum.IN_PROGRESS,
+    OrderStatEnum.READY,
+    OrderStatEnum.CLOSED,
+]
 
 
 @dataclass
@@ -169,3 +180,55 @@ def create_order(db: Session, user: User, payload: OrderCreate) -> Order:
     db.commit()
     db.refresh(order)
     return order
+
+
+def change_status(db: Session, order: Order, new_status: OrderStatEnum, actor: User) -> Order:
+    """The ONE place where an order's status changes (API and kitchen page).
+
+    Rules: the kitchen only works on paid orders, and workers can only move an
+    order forward. Admins may correct anything.
+
+    Every change is written to the status log: who, when, from what to what.
+    """
+    is_admin = actor.role == RoleEnum.ADMIN
+
+    if order.payment_status != PaymentStatusEnum.PAID and not is_admin:
+        raise HTTPException(status_code=400, detail="This order is not paid yet")
+
+    moving_back = STATUS_FLOW.index(new_status) <= STATUS_FLOW.index(order.status)
+    if moving_back and not is_admin:
+        raise HTTPException(status_code=400, detail="Status can only move forward")
+
+    db.add(
+        OrderStatusLog(
+            order_id=order.id,
+            from_status=order.status.value,
+            to_status=new_status.value,
+            changed_by_id=actor.id,
+        )
+    )
+    order.status = new_status
+    db.commit()
+    db.refresh(order)
+    return order
+
+
+def short_name(user: Optional[User]) -> str:
+    """Wim Worker -> 'Wim W.'  (for the kitchen board)"""
+    if user is None:
+        return "someone"
+    return f"{user.first_name} {user.last_name[:1]}."
+
+
+def full_name(user: Optional[User]) -> Optional[str]:
+    if user is None:
+        return None
+    return f"{user.first_name} {user.last_name}"
+
+
+def who_did(order: Order, status: OrderStatEnum) -> Optional[str]:
+    """Who moved this order INTO the given status (the latest time it happened)."""
+    for entry in reversed(order.status_log):
+        if entry.to_status == status.value and entry.changed_by is not None:
+            return short_name(entry.changed_by)
+    return None

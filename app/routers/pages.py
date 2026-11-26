@@ -45,17 +45,17 @@ class Tile:
 # One list drives the welcome page. When a page is built, set ready=True.
 TILES = [
     Tile("Order pizza", "Pick your pizza and drinks, then pay online.",
-         "/order/new", "🍕", False),
+         "/order/new", "🍕", True),
     Tile("My orders", "Follow your orders and see your history.",
-         "/my/orders", "🧾", False),
+         "/my/orders", "🧾", True),
     Tile("Edit profile", "Your name, phone number and address.",
-         "/profile", "👤", False),
+         "/profile", "👤", True),
     Tile("Order queue", "Paid orders waiting for the kitchen.",
-         "/kitchen", "🍳", False, STAFF),
+         "/kitchen", "🍳", True, STAFF),
     Tile("People and roles", "See everyone and give someone a worker role.",
-         "/admin/people", "🔑", False, ADMIN_ONLY),
+         "/admin/people", "🔑", True, ADMIN_ONLY),
     Tile("Prices", "Change pizza, topping and drink prices.",
-         "/admin/prices", "💶", False, ADMIN_ONLY),
+         "/admin/prices", "💶", True, ADMIN_ONLY),
 ]
 
 

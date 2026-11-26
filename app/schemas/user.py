@@ -46,3 +46,7 @@ class UserUpdate(BaseModel):
     house_number_suffix: Optional[str] = Field(default=None, max_length=20)
     postal_code: Optional[str] = Field(default=None, max_length=20)
     city: Optional[str] = Field(default=None, max_length=100)
+
+
+class RoleUpdate(BaseModel):
+    role: RoleEnum

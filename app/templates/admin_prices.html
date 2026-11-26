@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Prices · Goldin Cooks Pizza{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Prices</h1>
+    <p class="muted">All prices include VAT. Staff discount is applied automatically at checkout.
+        Changes apply to <strong>new</strong> orders; orders already placed keep their price.</p>
+</section>
+
+{% include "_prices_list.html" %}
+
+<p><a href="/welcome">← Back to the start page</a></p>
+{% endblock %}

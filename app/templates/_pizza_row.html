@@ -1,0 +1,34 @@
+<div class="pizza-row">
+    <label class="field field-pizza">
+        <span>Pizza</span>
+        <select name="pizza_type">
+            {% for pizza in menu.pizzas %}
+            <option value="{{ pizza.code }}">{{ pizza.name }} · {{ pizza.price|eur }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="field">
+        <span>Topping 1</span>
+        <select name="topping_1">
+            <option value="NONE">No extra topping</option>
+            {% for topping in menu.toppings %}
+            <option value="{{ topping.code }}">{{ topping.name }} · +{{ topping.price|eur }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="field">
+        <span>Topping 2</span>
+        <select name="topping_2">
+            <option value="NONE">No extra topping</option>
+            {% for topping in menu.toppings %}
+            <option value="{{ topping.code }}">{{ topping.name }} · +{{ topping.price|eur }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="field field-qty">
+        <span>How many</span>
+        <input type="number" name="pizza_qty" value="1" min="1" max="10">
+    </label>
+    <button type="button" class="btn-remove" aria-label="Remove this pizza"
+            hx-on:click="this.closest('.pizza-row').remove(); htmx.trigger('#order-form', 'change')">✕</button>
+</div>
