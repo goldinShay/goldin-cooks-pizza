@@ -19,6 +19,7 @@ from app.models.order_status_log import OrderStatusLog
 from app.models.user import User
 from app.schemas.order import DrinkItemCreate, OrderCreate, OrderItemCreate
 from app.services.menu import display_name
+from app.services.shop import ensure_accepting
 from app.services.pricing import (
     STAFF_ROLES,
     drink_unit_price,
@@ -143,6 +144,7 @@ def check_pickup_time(pickup_time: Optional[datetime]) -> Optional[datetime]:
 
 
 def create_order(db: Session, user: User, payload: OrderCreate) -> Order:
+    ensure_accepting(db)   # nothing is taken while the shop is paused
     priced = price_order(db, user.role, payload)
 
     order = Order(

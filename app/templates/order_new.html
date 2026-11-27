@@ -8,7 +8,9 @@
     <p class="muted">Build your order. The price updates as you choose.</p>
 </section>
 
-{% if error %}
+{% include "_shop_banner.html" %}
+
+{% if error and shop.accepting %}
 <div class="banner banner-error" role="alert">{{ error }}</div>
 {% endif %}
 

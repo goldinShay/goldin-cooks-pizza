@@ -19,7 +19,11 @@
 {% if priced.staff_discount_applied %}
 <p class="small staff-note">Staff discount is included.</p>
 {% endif %}
+{% if shop.accepting %}
 <button class="btn btn-primary btn-lg btn-block" type="submit">Place order and pay</button>
+{% else %}
+<p class="small staff-note">Ordering is paused right now. You can place your order as soon as we reopen.</p>
+{% endif %}
 {% else %}
 <p class="muted">{{ message }}</p>
 {% endif %}

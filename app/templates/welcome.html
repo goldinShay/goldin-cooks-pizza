@@ -3,6 +3,7 @@
 {% block title %}Welcome · Goldin Cooks Pizza{% endblock %}
 
 {% block content %}
+{% include "_shop_banner.html" %}
 <section class="page-head">
   <h1>Welcome, {{ user.first_name }}!</h1>
   {% if is_staff %}

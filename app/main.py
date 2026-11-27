@@ -14,6 +14,7 @@ from app.routers.menu import router as menu_router
 from app.routers.order_pages import router as order_pages_router
 from app.routers.orders import router as orders_router
 from app.routers.prices import router as prices_router
+from app.routers.shop import router as shop_router
 from app.routers.pages import router as pages_router
 from app.routers.payments import router as payments_router
 from app.routers.users import router as users_router
@@ -41,6 +42,7 @@ app.include_router(admin_pages_router)
 app.include_router(auth_router)     # JSON API from here on
 app.include_router(menu_router)
 app.include_router(prices_router)
+app.include_router(shop_router)
 app.include_router(orders_router)
 app.include_router(payments_router)
 app.include_router(users_router)

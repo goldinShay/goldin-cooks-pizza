@@ -16,6 +16,7 @@ from app.models.order_status_log import OrderStatusLog
 from app.models.user import User
 from app.routers.pages import get_optional_user
 from app.services.orders import SHOP_TZ, change_status, short_name, who_did
+from app.services.shop import get_state, set_state
 from app.templating import templates
 
 router = APIRouter(prefix="/kitchen", include_in_schema=False)
@@ -110,6 +111,7 @@ def kitchen_page(
 
     context = _board_context(db)
     context["user"] = user
+    context["shop"] = get_state(db)
     return templates.TemplateResponse(request, "kitchen.html", context)
 
 
@@ -153,3 +155,41 @@ def kitchen_change_status(
     return templates.TemplateResponse(
         request, "_kitchen_board.html", _board_context(db, message)
     )
+
+
+# ---------- Pause / reopen orders ----------
+
+PAUSE_CHOICES = {0, 15, 30, 60}   # minutes; 0 = until someone reopens
+
+
+@router.get("/shop", response_class=HTMLResponse)
+def shop_control(
+        request: Request,
+        db: Session = Depends(get_db),
+        user: Optional[User] = Depends(get_optional_user),
+):
+    _need_staff(user)
+    return templates.TemplateResponse(request, "_shop_control.html", {"shop": get_state(db)})
+
+
+@router.post("/shop", response_class=HTMLResponse)
+def shop_change(
+        request: Request,
+        action: str = Form(...),
+        minutes: str = Form("0"),
+        message: str = Form(""),
+        db: Session = Depends(get_db),
+        user: Optional[User] = Depends(get_optional_user),
+):
+    worker = _need_staff(user)
+    if action not in ("open", "pause"):
+        raise HTTPException(status_code=400, detail="Unknown action")
+    try:
+        pause_minutes = int(minutes)
+    except ValueError:
+        pause_minutes = -1
+    if pause_minutes not in PAUSE_CHOICES:
+        raise HTTPException(status_code=400, detail="Unknown pause length")
+
+    state = set_state(db, worker, accepting=(action == "open"), pause_minutes=pause_minutes, message=message)
+    return templates.TemplateResponse(request, "_shop_control.html", {"shop": state})

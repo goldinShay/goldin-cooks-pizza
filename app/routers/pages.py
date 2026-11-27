@@ -9,6 +9,7 @@ from app.auth import get_current_user
 from app.database import get_db
 from app.enums.role_enum import RoleEnum
 from app.models.user import User
+from app.services.shop import get_state
 from app.templating import templates
 
 # These are the web pages. They stay out of /docs, which lists the JSON API.
@@ -60,19 +61,27 @@ TILES = [
 
 
 @router.get("/", response_class=HTMLResponse)
-def home(request: Request, user: Optional[User] = Depends(get_optional_user)):
+def home(
+        request: Request,
+        db: Session = Depends(get_db),
+        user: Optional[User] = Depends(get_optional_user),
+):
     if user is not None:
         return RedirectResponse(url="/welcome", status_code=303)
-    return templates.TemplateResponse(request, "home.html", {"user": None})
+    return templates.TemplateResponse(request, "home.html", {"user": None, "shop": get_state(db)})
 
 
 @router.get("/welcome", response_class=HTMLResponse)
-def welcome(request: Request, user: Optional[User] = Depends(get_optional_user)):
+def welcome(
+        request: Request,
+        db: Session = Depends(get_db),
+        user: Optional[User] = Depends(get_optional_user),
+):
     if user is None:
         return RedirectResponse(url="/", status_code=303)
 
     tiles = [t for t in TILES if t.roles is None or user.role in t.roles]
-    context = {"user": user, "tiles": tiles, "is_staff": user.role in STAFF}
+    context = {"user": user, "tiles": tiles, "is_staff": user.role in STAFF, "shop": get_state(db)}
     return templates.TemplateResponse(request, "welcome.html", context)
 
 

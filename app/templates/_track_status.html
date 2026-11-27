@@ -13,7 +13,14 @@
     <div class="banner banner-info" role="status">This order is not paid yet.</div>
     {% endif %}
 
-    {% if can_pay %}
+    {% if can_pay and not shop.accepting %}
+    <div class="banner banner-info" role="status">
+        Ordering is paused right now, so you cannot pay yet. {{ shop.message or "Please try again a little later." }}
+        {% if shop.reopens_at %}We expect to reopen around {{ shop.reopens_at|local_time }}.{% endif %}
+    </div>
+    {% endif %}
+
+    {% if can_pay and shop.accepting %}
     <form method="post" action="/order/{{ order.id }}/pay" class="pay-again">
         <button class="btn btn-primary" type="submit">
             {% if payment == "unpaid" %}Pay now{% else %}Try the payment again{% endif %}

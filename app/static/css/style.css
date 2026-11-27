@@ -307,3 +307,20 @@ input[type="search"]:focus { outline: 3px solid var(--gold); outline-offset: 1px
   .price-row { grid-template-columns: 2fr 1fr 1.3fr auto; }
   .price-name { grid-column: auto; }
 }
+
+/* ---------- Pause orders ---------- */
+.shop-control {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-left: 6px solid #3f9b4b;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.25rem;
+}
+.shop-paused { border-left-color: var(--red); background: #fff7f5; }
+.shop-status { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.shop-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #3f9b4b; display: inline-block; }
+.shop-paused .shop-dot { background: var(--red); }
+.shop-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.shop-form select { width: auto; }
+.shop-message { flex: 1 1 220px; }

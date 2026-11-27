@@ -1,0 +1,35 @@
+<div id="shop-control" class="shop-control {{ 'shop-open' if shop.accepting else 'shop-paused' }}"
+     {% if not shop.accepting %}hx-get="/kitchen/shop" hx-trigger="every 15s" hx-swap="outerHTML"{% endif %}>
+
+    {% if shop.accepting %}
+    <div class="shop-status"><span class="shop-dot"></span> <strong>Taking orders</strong></div>
+    <form class="shop-form" hx-post="/kitchen/shop" hx-target="#shop-control" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="pause">
+        <label class="field"><span>Pause orders for</span>
+            <select name="minutes">
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">1 hour</option>
+                <option value="0">Until I reopen</option>
+            </select>
+        </label>
+        <label class="field shop-message"><span>Message for customers (optional)</span>
+            <input type="text" name="message" maxlength="140" placeholder="For example: we are very busy">
+        </label>
+        <button class="btn btn-secondary" type="submit">Pause orders</button>
+    </form>
+
+    {% else %}
+    <div class="shop-status">
+        <span class="shop-dot"></span> <strong>Orders are paused</strong>
+        <span class="muted small">
+      by {{ shop.changed_by or "someone" }}{% if shop.changed_at %} at {{ shop.changed_at|local_time }}{% endif %}{% if shop.reopens_at %} · reopens by itself at {{ shop.reopens_at|local_time }}{% endif %}
+    </span>
+    </div>
+    {% if shop.message %}<p class="small">“{{ shop.message }}”</p>{% endif %}
+    <form class="shop-form" hx-post="/kitchen/shop" hx-target="#shop-control" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="open">
+        <button class="btn btn-primary" type="submit">Reopen orders now</button>
+    </form>
+    {% endif %}
+</div>

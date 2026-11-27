@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.enums.payment_status_enum import PaymentStatusEnum
 from app.models.order import Order
+from app.services.shop import ensure_accepting
 
 
 @dataclass
@@ -100,6 +101,7 @@ def start_payment(db: Session, order: Order) -> str:
 
     Used by the JSON API and by the web pages.
     """
+    ensure_accepting(db)   # no new payments while the shop is paused
     provider = get_provider()
     created = provider.create_payment(
         order_number=order.order_number,

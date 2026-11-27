@@ -19,6 +19,7 @@ from app.schemas.order import OrderCreate
 from app.services.menu import load_menu
 from app.services.orders import SHOP_TZ, create_order, full_name, price_order
 from app.services.payments import start_payment
+from app.services.shop import get_state
 from app.templating import templates
 
 router = APIRouter(include_in_schema=False)
@@ -78,7 +79,7 @@ def _basket_from_form(form, drink_codes: List[str]) -> Optional[OrderCreate]:
 
 
 def _render_order_page(request, db, user, error=None, status_code=200):
-    context = {"user": user, "menu": load_menu(db), "error": error}
+    context = {"user": user, "menu": load_menu(db), "error": error, "shop": get_state(db)}
     return templates.TemplateResponse(
         request, "order_new.html", context, status_code=status_code
     )
@@ -118,7 +119,7 @@ def order_preview(
     """The live basket: re-priced by the server every time something changes."""
     _need_login(user)
     drink_codes = [drink.code for drink in load_menu(db).drinks]
-    context = {"priced": None, "message": None}
+    context = {"priced": None, "message": None, "shop": get_state(db)}
 
     try:
         basket = _basket_from_form(form, drink_codes)
@@ -182,7 +183,7 @@ def _load_order_for_viewer(db: Session, order_id: uuid.UUID, viewer: User) -> Or
     return order
 
 
-def _track_context(order: Order, viewer: User) -> dict:
+def _track_context(order: Order, viewer: User, db: Session) -> dict:
     paid = order.payment_status == PaymentStatusEnum.PAID
     picked_up = order.status == OrderStatEnum.CLOSED
     current = STEP_ORDER.index(order.status)
@@ -220,6 +221,7 @@ def _track_context(order: Order, viewer: User) -> dict:
         "payment": order.payment_status.value,
         "finished": paid and picked_up,   # nothing more will change: stop refreshing
         "can_pay": order.user_id == viewer.id and order.payment_status in CAN_PAY,
+        "shop": get_state(db),
     }
 
 
@@ -233,7 +235,7 @@ def track(
     if user is None:
         return RedirectResponse(url="/", status_code=303)
     order = _load_order_for_viewer(db, order_id, user)
-    context = _track_context(order, user)
+    context = _track_context(order, user, db)
     context["placed_at"] = order.created_at.astimezone(SHOP_TZ)
     return templates.TemplateResponse(request, "track.html", context)
 
@@ -249,7 +251,7 @@ def track_status(
     _need_login(user)
     order = _load_order_for_viewer(db, order_id, user)
     return templates.TemplateResponse(
-        request, "_track_status.html", _track_context(order, user)
+        request, "_track_status.html", _track_context(order, user, db)
     )
 
 
@@ -266,4 +268,9 @@ def pay_again(
         raise HTTPException(status_code=404, detail="Order not found")
     if order.payment_status not in CAN_PAY:
         return RedirectResponse(url=f"/track/{order.id}", status_code=303)
-    return RedirectResponse(url=start_payment(db, order), status_code=303)
+    try:
+        checkout_url = start_payment(db, order)
+    except HTTPException:
+        # The shop is paused: the tracking page explains it
+        return RedirectResponse(url=f"/track/{order.id}", status_code=303)
+    return RedirectResponse(url=checkout_url, status_code=303)

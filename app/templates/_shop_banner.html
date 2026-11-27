@@ -1,0 +1,7 @@
+{% if shop and not shop.accepting %}
+<div class="banner banner-info" role="status">
+    <strong>We are not taking orders right now.</strong>
+    {% if shop.message %}{{ shop.message }}{% endif %}
+    {% if shop.reopens_at %}We expect to reopen around {{ shop.reopens_at|local_time }}.{% endif %}
+</div>
+{% endif %}
